@@ -59,7 +59,8 @@ class Flat(models.Model):
     new_building = models.BooleanField(
         'Новостройка', 
         null=True, 
-        blank=True)
+        blank=True,
+        db_index=True)
     likes = models.ManyToManyField(
         User, 
         related_name='liked_flats', 
@@ -71,17 +72,31 @@ class Flat(models.Model):
 
 
 class Complaint(models.Model):
-    user = models.ForeignKey(
+    owner = models.ForeignKey(
         User, 
         on_delete=models.CASCADE, 
-        verbose_name='Пользователь', 
-        related_name='complaints')
+        verbose_name='Автор жалобы', 
+        related_name='user_complaints')
     flat = models.ForeignKey(
         Flat, 
         on_delete=models.CASCADE, 
         verbose_name='Квартира', 
         related_name='complaints')
-    text = models.TextField('Текст жалобы')
+    text = models.TextField(
+        'Текст жалобы',
+        help_text='Опишите проблему с квартирой')
+    created_at = models.DateTimeField(
+        'Дата создания',
+        auto_now_add=True
+    )
+    class Meta:
+        verbose_name='Жалоба'        
+        verbose_name_plural='Жалобы'
+        ordering=['-created_at']
+
+    def __str__(self):
+        return f'Жалоба от {self.owner} на квартиру {self.flat.address}'
+
 
 
 class Owner(models.Model):
