@@ -11,8 +11,8 @@ def link_owners(apps, schema_editor):
         .iterator()
     )
     for flat in qs:
-        name = (getattr(flat, "owner", "") or "").strip()
-        phone = (getattr(flat, "owners_phonenumber", "") or "").strip()
+        name = (flat.owner or "").strip()
+        phone = (flat.owners_phonenumber or "").strip()
         if not name and not phone:
             continue
         owner = Owner.objects.filter(name=name, phonenumber=phone).first()
